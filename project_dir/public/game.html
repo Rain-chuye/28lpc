@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>加拿大28 Pro - 实时</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root { --p-blue: #2563eb; }
+        body { background-color: #f1f5f9; font-family: -apple-system, sans-serif; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+        .premium-header { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); color: white; }
+        .ball { width: 36px; height: 36px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; color: #1e293b; border: 2px solid rgba(255,255,255,0.2); }
+        .ball-sum { background: #fbbf24; color: #1e293b; border: none; width: 42px; height: 42px; font-size: 18px; }
+        .tab-panel { transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1); max-height: 0; overflow: hidden; background: white; margin-top: 12px; border-radius: 1.5rem; }
+        .tab-panel.active { max-height: 300px; padding: 12px; border: 1px solid #e2e8f0; }
+        .scratch-box { background: rgba(0,0,0,0.25); border-radius: 1.5rem; position: relative; min-height: 140px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.1); padding: 16px; }
+        #scratch-canvas { position: absolute; inset: 0; z-index: 20; cursor: crosshair; touch-action: none; }
+        .scratch-inner { position: relative; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .bet-grid-item { background: #f8fafc; border-radius: 1.25rem; padding: 14px 0; text-align: center; border: 2px solid transparent; cursor: pointer; transition: 0.2s; }
+        .bet-grid-item.active { border-color: var(--p-blue); background: #eff6ff; }
+        .bet-grid-item.active p:first-child { color: var(--p-blue); font-weight: 900; }
+        #timer-badge { background: rgba(255,255,255,0.2); backdrop-filter: blur(8px); border-radius: 99px; padding: 4px 12px; font-size: 10px; font-weight: 900; }
+        .tag-pill { padding: 3px 10px; border-radius: 99px; font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; }
+        .tag-extreme { background: #ef4444; color: white; }
+        .tag-normal { background: rgba(255,255,255,0.2); color: white; }
+        .odds-tab-btn { flex: 1; padding: 10px 0; border-radius: 1rem; font-size: 11px; font-weight: 900; text-transform: uppercase; border: 1px solid #e2e8f0; background: white; color: #94a3b8; transition: 0.2s; text-align: center; }
+        .odds-tab-btn.active { background: #2563eb; color: white; border-color: #2563eb; }
+        .special-num-item { background: #f8fafc; border-radius: 1rem; padding: 10px 0; text-align: center; border: 2px solid transparent; cursor: pointer; transition: 0.2s; }
+        .special-num-item.active { border-color: var(--p-blue); background: #eff6ff; }
+        .special-num-item .num { font-size: 16px; font-weight: 900; color: #1e293b; }
+        .special-num-item .odd { font-size: 9px; font-weight: 900; color: #94a3b8; margin-top: 2px; }
+        .special-num-item.active .num { color: var(--p-blue); }
+    </style>
+</head>
+<body>
+    <header class="premium-header p-6 shrink-0 shadow-2xl relative overflow-hidden">
+        <div class="flex justify-between items-center mb-4 relative z-10">
+            <div class="flex items-center gap-4">
+                <button onclick="history.back()" class="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center border border-white/10"><i class="fas fa-chevron-left text-sm"></i></button>
+                <div>
+                    <h1 id="room-name" class="font-black text-sm">LOADING...</h1>
+                    <span id="issue-val" class="text-[9px] font-black opacity-60 uppercase tracking-widest">ISSUE #--</span>
+                </div>
+            </div>
+            <div id="timer-badge">--:--</div>
+        </div>
+
+        <div class="scratch-box relative z-10">
+            <canvas id="scratch-canvas"></canvas>
+            <div class="scratch-inner">
+                <div class="flex items-center gap-2">
+                    <div class="ball" id="b0">-</div><span class="text-white/30 font-black text-lg">+</span>
+                    <div class="ball" id="b1">-</div><span class="text-white/30 font-black text-lg">+</span>
+                    <div class="ball" id="b2">-</div><span class="text-white/30 font-black text-lg">=</span>
+                    <div class="ball ball-sum" id="bsum">-</div>
+                </div>
+                <div id="tags-area" class="flex gap-2 flex-wrap justify-center"></div>
+            </div>
+        </div>
+
+        <div class="flex gap-3 relative z-10">
+            <button onclick="switchTab('history')" id="btn-h" class="flex-1 py-3 bg-white/10 rounded-2xl text-[10px] font-black border border-white/10">历史走势</button>
+            <button onclick="switchTab('bets')" id="btn-m" class="flex-1 py-3 bg-white/10 rounded-2xl text-[10px] font-black border border-white/10">当前投注</button>
+        </div>
+
+        <div id="panel-history" class="tab-panel"><div id="list-h" class="space-y-1.5 overflow-y-auto max-h-48 p-1"></div></div>
+        <div id="panel-bets" class="tab-panel"><div id="list-m" class="space-y-1.5 overflow-y-auto max-h-48 p-1 text-slate-800"></div></div>
+
+        <i class="fas fa-dice-d20 absolute -right-6 -bottom-6 text-9xl opacity-5 rotate-12"></i>
+    </header>
+
+    <main class="flex-1 overflow-y-auto p-5 space-y-5 bg-slate-50/50" id="chat-container"></main>
+
+    <footer class="p-5 bg-white border-t border-slate-100 flex gap-3 shadow-[0_-4px_20px_rgba(0,0,0,0.03)]">
+        <button onclick="document.getElementById('bet-modal').classList.add('translate-y-0')" class="flex-[2] bg-blue-600 text-white h-14 rounded-2xl font-black text-xs shadow-xl shadow-blue-100 active:scale-95 transition-all">立即下单</button>
+        <button onclick="location.href='/recharge.html'" class="flex-1 bg-white border border-slate-200 rounded-2xl text-[10px] font-black text-slate-500">充值</button>
+        <button onclick="location.href='/withdraw.html'" class="flex-1 bg-white border border-slate-200 rounded-2xl text-[10px] font-black text-slate-500">回分</button>
+    </footer>
+
+    <div id="bet-modal" class="fixed inset-x-0 bottom-0 bg-white z-[500] translate-y-full transition-transform duration-500 rounded-t-[3rem] shadow-2xl flex flex-col h-[80vh]">
+        <div class="p-8 border-b border-slate-50 flex justify-between items-center">
+            <div>
+                <h3 class="font-black text-lg text-slate-800">投注中心</h3>
+                <p class="text-[9px] font-black text-slate-300 uppercase tracking-widest">Select your plays</p>
+            </div>
+            <button onclick="document.getElementById('bet-modal').classList.remove('translate-y-0')" class="w-12 h-12 rounded-2xl bg-slate-50 text-slate-300 flex items-center justify-center"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-8">
+            <div class="flex gap-2 mb-6">
+                <button onclick="switchOddsTab('basic')" id="odds-tab-basic" class="odds-tab-btn active">基础玩法</button>
+                <button onclick="switchOddsTab('special')" id="odds-tab-special" class="odds-tab-btn">特码</button>
+            </div>
+            <div class="grid grid-cols-3 gap-3" id="odds-grid"></div>
+        </div>
+        <div class="p-8 bg-slate-50 border-t space-y-5">
+            <div class="bg-white rounded-2xl p-5 flex items-center border border-slate-100 shadow-sm">
+                <span class="text-[10px] font-black text-slate-300 mr-4 uppercase tracking-widest">Amount</span>
+                <input type="number" id="bet-amt" class="w-full font-black text-slate-800 outline-none text-lg" value="10">
+            </div>
+            <button onclick="submitAll()" class="w-full py-5 bg-blue-600 text-white rounded-[1.5rem] font-black text-sm shadow-xl shadow-blue-200">确认下单 (<span id="sel-count">0</span> 项)</button>
+        </div>
+    </div>
+
+    <script>
+        const roomType = new URLSearchParams(window.location.search).get('room') || 'high';
+        document.getElementById('room-name').innerText = roomType === 'high' ? '至尊高倍房' : '经典标准房';
+
+        let selected = new Set(), currentIssue = '', lastIssue = '', countdown = 0, oddsCache = {}, currentOddsTab = 'basic';
+        const cvs = document.getElementById('scratch-canvas'), ctx = cvs.getContext('2d');
+
+        function initCanvas() {
+            const rect = cvs.parentElement.getBoundingClientRect();
+            cvs.width = rect.width; cvs.height = rect.height;
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(0,0,cvs.width,cvs.height);
+            ctx.fillStyle = 'rgba(255,255,255,0.15)';
+            ctx.font = '900 14px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('咪牌揭晓', cvs.width/2, cvs.height/2 - 8);
+            ctx.font = '700 10px sans-serif';
+            ctx.fillStyle = 'rgba(255,255,255,0.08)';
+            ctx.fillText('滑动抹开查看结果', cvs.width/2, cvs.height/2 + 12);
+            ctx.globalCompositeOperation = 'destination-out';
+        }
+
+        function handleScratch(e) {
+            e.preventDefault();
+            const r = cvs.getBoundingClientRect();
+            let x, y;
+            if(e.touches) {
+                x = e.touches[0].clientX - r.left; y = e.touches[0].clientY - r.top;
+            } else {
+                x = e.clientX - r.left; y = e.clientY - r.top;
+            }
+            ctx.beginPath(); ctx.arc(x,y,28,0,Math.PI*2); ctx.fill();
+        }
+
+        cvs.addEventListener('touchmove', handleScratch, {passive: false});
+        cvs.addEventListener('mousemove', handleScratch);
+        cvs.addEventListener('mousedown', () => { cvs.addEventListener('mousemove', handleScratch); });
+        cvs.addEventListener('mouseup', () => { cvs.removeEventListener('mousemove', handleScratch); });
+        cvs.addEventListener('mouseleave', () => { cvs.removeEventListener('mousemove', handleScratch); });
+
+        function switchTab(t) {
+            const h = document.getElementById('panel-history'), m = document.getElementById('panel-bets');
+            const bh = document.getElementById('btn-h'), bm = document.getElementById('btn-m');
+            if(t === 'history') { h.classList.toggle('active'); m.classList.remove('active'); bh.classList.toggle('bg-white/30'); bm.classList.remove('bg-white/30'); }
+            else { m.classList.toggle('active'); h.classList.remove('active'); bm.classList.toggle('bg-white/30'); bh.classList.remove('bg-white/30'); if(m.classList.contains('active')) loadUserBets(); }
+        }
+
+        function switchOddsTab(t) {
+            currentOddsTab = t;
+            document.getElementById('odds-tab-basic').className = t === 'basic' ? 'odds-tab-btn active' : 'odds-tab-btn';
+            document.getElementById('odds-tab-special').className = t === 'special' ? 'odds-tab-btn active' : 'odds-tab-btn';
+            renderOdds(oddsCache);
+        }
+
+        async function loadUserBets() {
+            const res = await fetch('/api/bet_history.php').then(r => r.json());
+            const list = document.getElementById('list-m');
+            if(res.success) {
+                const cur = res.data.filter(b => b.issue_no === currentIssue && b.status == 0);
+                if(cur.length === 0) { list.innerHTML = '<p class="text-center py-10 text-[10px] text-slate-300 font-black uppercase tracking-widest italic">No Current Bets</p>'; return; }
+                const map = {'big':'大','small':'小','single':'单','double':'双','big_single':'大单','big_double':'大双','small_single':'小单','small_double':'小双','triple':'豹子','straight':'顺子','pair':'对子'};
+                list.innerHTML = cur.map(b => `
+                    <div class="flex justify-between items-center p-4 bg-slate-50 rounded-2xl mb-1">
+                        <div><p class="text-xs font-black text-slate-800">${map[b.play_type] || b.play_type} <span class="text-blue-600 ml-2">¥${parseFloat(b.bet_amount)}</span></p></div>
+                        <button onclick="cancelOrder(${b.id})" class="px-5 py-2 bg-rose-50 text-rose-500 rounded-xl text-[10px] font-black border border-rose-100">撤单</button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        async function cancelOrder(id) {
+            if(!confirm('确定要撤回下单吗？资金将实时返还。')) return;
+            const res = await fetch('/api/cancel_bet.php', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ bet_id: id }) }).then(r => r.json());
+            if(res.success) { loadUserBets(); poll(); } else alert(res.message);
+        }
+
+        async function poll() {
+            try {
+                const [r, u] = await Promise.all([ fetch('/api/lottery.php').then(r=>r.json()), fetch('/api/user_info.php').then(r=>r.json()) ]);
+                if(r.success) {
+                    if(lastIssue !== r.latest.issue_no) { initCanvas(); lastIssue = r.latest.issue_no; }
+                    currentIssue = r.bet_issue_no; document.getElementById('issue-val').innerText = 'Issue #' + currentIssue;
+                    const n = r.latest.numbers.split(',').map(v=>parseInt(v));
+                    document.getElementById('b0').innerText = n[0]; document.getElementById('b1').innerText = n[1]; document.getElementById('b2').innerText = n[2];
+                    document.getElementById('bsum').innerText = r.latest.total_sum;
+
+                    const sum = parseInt(r.latest.total_sum);
+                    const tags = [];
+                    if(sum < 5) tags.push({text: '极小', cls: 'tag-extreme'});
+                    else if(sum > 25) tags.push({text: '极大', cls: 'tag-extreme'});
+                    else {
+                        tags.push({text: sum >= 14 ? '大' : '小', cls: 'tag-normal'});
+                        tags.push({text: sum % 2 !== 0 ? '单' : '双', cls: 'tag-normal'});
+                    }
+                    if(n[0] === n[1] && n[1] === n[2]) tags.push({text: '豹子', cls: 'tag-extreme'});
+                    const sorted = [...n].sort((a,b)=>a-b);
+                    if(sorted[1]-sorted[0] === 1 && sorted[2]-sorted[1] === 1) tags.push({text: '顺子', cls: 'tag-normal'});
+                    if(n[0] === n[1] || n[1] === n[2] || n[0] === n[2]) tags.push({text: '对子', cls: 'tag-normal'});
+
+                    document.getElementById('tags-area').innerHTML = tags.map(t => `<span class="tag-pill ${t.cls}">${t.text}</span>`).join('');
+
+                    countdown = r.countdown; startTimer();
+                    if(r.history) {
+                        document.getElementById('list-h').innerHTML = r.history.map(h => `
+                            <div class="flex justify-between items-center p-3 bg-slate-50 rounded-xl mb-1 text-slate-800">
+                                <span class="text-[9px] text-slate-300 font-black">#${h.issue_no}</span>
+                                <div class="flex gap-3 items-center">
+                                    <div class="flex gap-1">${h.numbers.split(',').map(v=>`<span class="w-6 h-6 bg-white border border-slate-100 rounded-full flex items-center justify-center text-[9px] font-black">${v}</span>`).join('')}</div>
+                                    <span class="text-xs font-black text-blue-600 w-6 text-right">${h.total_sum}</span>
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                    if(r.odds) { oddsCache = r.odds; renderOdds(r.odds); }
+                }
+                loadChat();
+            } catch(e) {}
+        }
+
+        function startTimer() {
+            if(window.tm) clearInterval(window.tm);
+            window.tm = setInterval(() => {
+                if(countdown <= 0) { clearInterval(window.tm); return; }
+                countdown--; const m = Math.floor(countdown/60), s = countdown%60;
+                const badge = document.getElementById('timer-badge');
+                if(countdown <= 20) { badge.innerHTML = '<span class="text-rose-400">WAITING...</span>'; badge.classList.add('animate-pulse'); }
+                else { badge.innerHTML = `${m}:${s<10?'0':''}${s}`; badge.classList.remove('animate-pulse'); }
+            }, 1000);
+        }
+
+        async function loadChat() {
+            const r = await fetch('/api/group_chat.php?room=' + roomType).then(r => r.json());
+            if(r.success) {
+                const box = document.getElementById('chat-container'); const wasBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 100;
+                box.innerHTML = r.data.map(m => `
+                    <div class="flex items-start gap-4">
+                        <img src="${m.avatar || '/assets/default_avatar.png'}" class="w-10 h-10 rounded-2xl object-cover shadow-sm border-2 border-white">
+                        <div class="flex-1">
+                            <p class="text-[8px] font-black text-slate-300 mb-1 uppercase tracking-widest">${m.username}</p>
+                            <div class="bg-white border border-slate-100 p-4 rounded-3xl rounded-tl-none text-xs shadow-sm inline-block font-bold text-slate-700 leading-relaxed">${m.message}</div>
+                        </div>
+                    </div>
+                `).join('');
+                if(wasBottom) box.scrollTop = box.scrollHeight;
+            }
+        }
+
+        function renderOdds(odds) {
+            const g = document.getElementById('odds-grid'); g.innerHTML = '';
+            if(currentOddsTab === 'basic') {
+                const keys = ['big','small','single','double','big_single','big_double','small_single','small_double','triple','straight','pair'];
+                const names = {'big':'大','small':'小','single':'单','double':'双','big_single':'大单','big_double':'大双','small_single':'小单','small_double':'小双','triple':'豹子','straight':'顺子','pair':'对子'};
+                keys.forEach(k => {
+                    if(!odds[k]) return;
+                    const div = document.createElement('div'); div.className = 'bet-grid-item' + (selected.has(k) ? ' active' : '');
+                    div.onclick = () => { if(selected.has(k)) { selected.delete(k); div.classList.remove('active'); } else { selected.add(k); div.classList.add('active'); } document.getElementById('sel-count').innerText = selected.size; };
+                    div.innerHTML = `<p class="text-sm font-bold text-slate-700">${names[k]}</p><p class="text-[9px] font-black text-blue-400 mt-1 uppercase opacity-60">${odds[k][roomType].toFixed(2)}</p>`;
+                    g.appendChild(div);
+                });
+            } else {
+                for(let i=0; i<=27; i++) {
+                    const k = String(i);
+                    if(!odds[k]) continue;
+                    const div = document.createElement('div'); div.className = 'special-num-item' + (selected.has(k) ? ' active' : '');
+                    div.onclick = () => { if(selected.has(k)) { selected.delete(k); div.classList.remove('active'); } else { selected.add(k); div.classList.add('active'); } document.getElementById('sel-count').innerText = selected.size; };
+                    div.innerHTML = `<div class="num">${i}</div><div class="odd">${odds[k][roomType].toFixed(2)}</div>`;
+                    g.appendChild(div);
+                }
+            }
+        }
+
+        async function submitAll() {
+            const a = document.getElementById('bet-amt').value; if(selected.size === 0) return alert('请选择投注项目');
+            const res = await fetch('/api/bet.php', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ bets: Array.from(selected).map(t => ({play_type: t, amount: a})), odds_type: roomType, issue_no: currentIssue })
+            }).then(r => r.json());
+            if(res.success) { selected.clear(); document.getElementById('sel-count').innerText = 0; document.getElementById('bet-modal').classList.remove('translate-y-0'); poll(); } else alert(res.message);
+        }
+
+        window.onload = () => { initCanvas(); poll(); setInterval(poll, 3000); };
+    </script>
+</body>
+</html>

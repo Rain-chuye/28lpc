@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>东爷·5方位-幻术版</title>
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-card: rgba(255, 255, 255, 0.85);
+            --text-primary: #1a1a1a;
+            --text-secondary: #4a4a4a;
+            --text-tertiary: #8a8a8a;
+            --accent: #007AFF;
+            --accent-secondary: #FF3B30;
+            --glass-border: rgba(0, 0, 0, 0.08);
+            --success: #34C759;
+            --card-radius: 28px;
+            --btn-radius: 999px;
+            --font: -apple-system, 'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        body.theme-blue {
+            --bg-primary: #0a1a3a;
+            --bg-card: rgba(10, 25, 55, 0.8);
+            --accent: #3b82f6;
+            --text-primary: #fff;
+            --text-secondary: #b0b7c3;
+            --text-tertiary: #6a7080;
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+        body.theme-pink {
+            --bg-primary: #2a0a2a;
+            --bg-card: rgba(40, 15, 40, 0.8);
+            --accent: #ec4899;
+            --text-primary: #fff;
+            --text-secondary: #b0b7c3;
+            --text-tertiary: #6a7080;
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+        body.theme-red {
+            --bg-primary: #2a0a0a;
+            --bg-card: rgba(45, 15, 15, 0.8);
+            --accent: #ef4444;
+            --text-primary: #fff;
+            --text-secondary: #b0b7c3;
+            --text-tertiary: #6a7080;
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+        body.theme-green {
+            --bg-primary: #0a2a1a;
+            --bg-card: rgba(15, 40, 20, 0.8);
+            --accent: #10b981;
+            --text-primary: #fff;
+            --text-secondary: #b0b7c3;
+            --text-tertiary: #6a7080;
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+        body.theme-yellow {
+            --bg-primary: #2a2a0a;
+            --bg-card: rgba(45, 45, 15, 0.8);
+            --accent: #eab308;
+            --text-primary: #fff;
+            --text-secondary: #b0b7c3;
+            --text-tertiary: #6a7080;
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+        body.theme-white {
+            --bg-primary: #f0f2f5;
+            --bg-card: rgba(255, 255, 255, 0.85);
+            --text-primary: #1a1a1a;
+            --text-secondary: #4a4a4a;
+            --text-tertiary: #8a8a8a;
+            --glass-border: rgba(0, 0, 0, 0.08);
+        }
+        body.theme-half {
+            --bg-primary: #1a1a1a;
+            --bg-card: rgba(30, 30, 30, 0.8);
+            --accent: #9ca3af;
+            --text-primary: #fff;
+            --text-secondary: #b0b7c3;
+            --text-tertiary: #6a7080;
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+        body.theme-blackyellow {
+            --bg-primary: #000;
+            --bg-card: rgba(20, 20, 0, 0.8);
+            --accent: #eab308;
+            --text-primary: #fff;
+            --text-secondary: #b0b7c3;
+            --text-tertiary: #6a7080;
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: var(--font);
+        }
+        html {
+            font-size: 14px;
+        }
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 0.4s;
+            font-size: 0.95rem;
+        }
+        .bg-orb {
+            position: fixed;
+            width: 100vw;
+            height: 100vh;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .orb {
+            position: absolute;
+            width: 70vmax;
+            height: 70vmax;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.08;
+            mix-blend-mode: screen;
+        }
+        .orb-1 {
+            background: var(--accent);
+            top: -20vmax;
+            right: -10vmax;
+        }
+        .orb-2 {
+            background: var(--accent-secondary);
+            bottom: -20vmax;
+            left: -10vmax;
+        }
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 20px 12px 120px;
+            position: relative;
+            z-index: 2;
+        }
+        .splash {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: radial-gradient(circle at 30% 30%, #1a3a6a, #051020);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            transition: opacity 0.8s;
+            cursor: pointer;
+            overflow: hidden;
+        }
+        .splash.hide {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .splash-logo {
+            width: 90px;
+            height: 90px;
+            margin-bottom: 16px;
+            border-radius: 50%;
+            object-fit: cover;
+            animation: logoAppear 1s ease-out forwards, float 3s ease-in-out infinite alternate;
+            box-shadow: 0 0 30px rgba(30, 144, 255, 0.8);
+        }
+        @keyframes logoAppear {
+            0% {
+                transform: scale(0) rotate(180deg);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+        @keyframes float {
+            0% {
+                transform: translateY(0);
+            }
+            100% {
+                transform: translateY(-10px);
+            }
+        }
+        .splash-orbits {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            top: 0;
+            left: 0;
+        }
+        .orbit-mini {
+            position: absolute;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: url('https://img14.360buyimg.com/ddimg/jfs/t1/459148/34/18288/52044/6a41772aFad96e4ba/001540843877fc1c.jpg') center/cover;
+            animation: orbitFloat 4s ease-in-out infinite;
+            opacity: 0.7;
+            filter: drop-shadow(0 0 8px #1e90ff);
+        }
+        @keyframes orbitFloat {
+            0% {
+                transform: translate(0, 0) scale(0.8);
+                opacity: 0.3;
+            }
+            50% {
+                opacity: 0.9;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(1.2);
+                opacity: 0.5;
+            }
+        }
+        .splash-ad {
+            margin-top: 16px;
+            text-align: center;
+            font-size: 12px;
+            color: #b0d4ff;
+            line-height: 1.7;
+            background: rgba(0, 0, 0, 0.45);
+            padding: 14px 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            max-width: 90%;
+        }
+        .splash-tip {
+            margin-top: 16px;
+            font-size: 13px;
+            color: #6a7080;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            50% {
+                opacity: 0.6;
+            }
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logo-icon-img {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            object-fit: cover;
+            border: 1px solid var(--glass-border);
+        }
+        .logo-text h1 {
+            font-size: 16px;
+            font-weight: 700;
+        }
+        .logo-text p {
+            font-size: 10px;
+            color: var(--text-tertiary);
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .theme-switch-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            display: grid;
+            place-items: center;
+            font-size: 17px;
+            cursor: pointer;
+        }
+        .menu-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            display: grid;
+            place-items: center;
+            font-size: 17px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            position: relative;
+        }
+        .menu-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            background: #161822;
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 6px;
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            z-index: 100;
+            min-width: 170px;
+        }
+        .menu-dropdown.show {
+            display: flex;
+        }
+        .menu-item {
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+        .menu-item:hover {
+            background: var(--accent);
+            color: #fff;
+        }
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--card-radius);
+            backdrop-filter: blur(20px);
+            padding: 18px;
+            margin-bottom: 12px;
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.04);
+        }
+        .card-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 12px;
+        }
+        .badge {
+            background: rgba(0, 122, 255, 0.1);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 10px;
+            color: var(--accent);
+            font-weight: 600;
+        }
+        .latest-balls {
+            display: flex;
+            gap: 12px;
+            margin: 12px 0;
+            justify-content: space-between;
+        }
+        .ball {
+            flex: 1;
+            height: 60px;
+            border-radius: 18px;
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            display: grid;
+            place-items: center;
+            font-size: 24px;
+            font-weight: 800;
+            position: relative;
+            overflow: hidden;
+        }
+        .ball:nth-child(1) {
+            background: #E3F2FD;
+            color: #1565C0;
+        }
+        .ball:nth-child(2) {
+            background: #FCE4EC;
+            color: #C62828;
+        }
+        .ball:nth-child(3) {
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+        .ball-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #1e202a;
+            border-radius: 18px;
+            z-index: 10;
+            cursor: grab;
+            display: none;
+            opacity: 1;
+        }
+        .period {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .sum-type {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+        .countdown {
+            margin-top: 12px;
+            padding: 6px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 999px;
+            font-size: 11px;
+            color: var(--text-tertiary);
+        }
+        .action-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .btn-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+        .btn-primary {
+            flex: 1;
+            height: 48px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--accent), #0A84FF);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 15px;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+        }
+        .kill-result {
+            text-align: center;
+            margin: 12px 0;
+            padding: 10px;
+            background: rgba(255, 59, 48, 0.08);
+            border-radius: 999px;
+            font-size: 13px;
+        }
+        .recommend-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .recommend-card {
+            padding: 12px;
+            border-radius: 16px;
+            background: rgba(0, 0, 0, 0.03);
+            border: 1px solid var(--glass-border);
+            text-align: center;
+            font-size: 15px;
+            font-weight: 700;
+        }
+        .special-code-wrap {
+            margin-top: 12px;
+            padding: 18px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, rgba(0, 122, 255, 0.05), rgba(0, 0, 0, 0.02));
+            text-align: center;
+        }
+        .special-value {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--accent);
+            letter-spacing: 3px;
+        }
+        .view-toggle {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .view-btn {
+            background: rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 4px 12px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+        .view-btn.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+        .marquee-bar {
+            overflow: hidden;
+            white-space: nowrap;
+            background: rgba(0, 0, 0, 0.03);
+            border-radius: 16px;
+            padding: 6px 14px;
+            margin-bottom: 12px;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+        .marquee-bar span {
+            display: inline-block;
+            animation: marquee 20s linear infinite;
+        }
+        @keyframes marquee {
+            0% {
+                transform: translateX(100%);
+            }
+            100% {
+                transform: translateX(-100%);
+            }
+        }
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+            max-height: none;
+            overflow: visible;
+        }
+        .history-item {
+            padding: 10px 14px;
+            border-radius: 14px;
+            background: rgba(0, 0, 0, 0.02);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 12px;
+        }
+        .history-item .hi-seq {
+            color: var(--text-tertiary);
+            font-size: 11px;
+            white-space: nowrap;
+            min-width: 36px;
+        }
+        .history-item .hi-period {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 12px;
+            white-space: nowrap;
+            min-width: 72px;
+        }
+        .history-item .hi-tags {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            flex: 1;
+            min-width: 120px;
+        }
+        .history-item .hi-actual {
+            font-size: 11px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+        .history-item .hi-status {
+            font-size: 14px;
+            font-weight: 700;
+            white-space: nowrap;
+            margin-left: auto;
+        }
+        .prediction-tags {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin: 0;
+        }
+        .pred-tag {
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #000;
+            white-space: nowrap;
+        }
+        .pred-tag.blue {
+            background: #3b82f6;
+            color: #fff;
+        }
+        .pred-tag.yellow {
+            background: #eab308;
+        }
+        .result-icon {
+            font-size: 14px;
+            font-weight: 700;
+            margin-left: 0;
+        }
+        .result-icon.hit {
+            color: #2ed573;
+        }
+        .result-icon.miss {
+            color: #ff5555;
+        }
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 10px 0;
+            background: var(--bg-card);
+            border-top: 1px solid var(--glass-border);
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-tertiary);
+            z-index: 999;
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 20000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.show {
+            display: flex;
+        }
+        .modal-box {
+            background: #fff;
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 20px;
+            width: 90%;
+            max-width: 340px;
+            color: #1a1a1a;
+        }
+        .modal-box input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--glass-border);
+            color: #1a1a1a;
+            font-size: 15px;
+            margin: 12px 0;
+            outline: none;
+        }
+        .modal-box button {
+            width: 100%;
+            padding: 10px;
+            border-radius: 999px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .seed-console .card-title {
+            cursor: pointer;
+        }
+        .seed-console .card-title span.collapse-icon {
+            transition: transform 0.3s;
+        }
+        .seed-console.collapsed .card-title span.collapse-icon {
+            transform: rotate(-90deg);
+        }
+        .seed-console.collapsed .seed-console-body {
+            display: none;
+        }
+        .tab-row {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 24px;
+            padding: 3px;
+        }
+        .tab-btn {
+            padding: 8px 12px;
+            border-radius: 22px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 11px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background: var(--accent);
+            color: #fff;
+        }
+        .seed-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 12px;
+        }
+        .seed-card {
+            background: rgba(0, 0, 0, 0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 10px;
+            cursor: pointer;
+            position: relative;
+            font-size: 12px;
+        }
+        .seed-card.selected {
+            border-color: var(--accent);
+            background: rgba(0, 122, 255, 0.08);
+        }
+        .seed-card .check-icon {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            font-size: 15px;
+            color: var(--accent);
+            display: none;
+        }
+        .seed-card.selected .check-icon {
+            display: block;
+        }
+        .seed-detail {
+            margin-top: 10px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 12px;
+            display: none;
+            font-size: 12px;
+        }
+        .seed-detail.show {
+            display: block;
+        }
+        .btn-apply {
+            width: 100%;
+            padding: 10px;
+            border-radius: 14px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+        .custom-input {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+        .custom-input input {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 10px;
+            color: var(--text-primary);
+            font-size: 13px;
+        }
+        .period-search {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .period-search input {
+            flex: 1;
+            min-width: 90px;
+            background: rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 10px;
+            color: var(--text-primary);
+            font-size: 13px;
+        }
+        .apply-hint {
+            font-size: 10px;
+            color: var(--text-tertiary);
+            margin-bottom: 6px;
+            text-align: center;
+        }
+        .status-inline {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .status-inline span {
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+        .status-inline strong {
+            color: var(--accent);
+            font-size: 11px;
+        }
+        .cache-item {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--glass-border);
+            font-size: 11px;
+        }
+        .cache-status {
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .cache-status.hit {
+            color: #2ed573;
+        }
+        .cache-status.miss {
+            color: #ff5555;
+        }
+        .cache-status.pending {
+            color: #eab308;
+        }
+
+        @media (min-width: 600px) {
+            .history-item {
+                flex-wrap: nowrap;
+                gap: 14px;
+            }
+            .history-item .hi-tags {
+                flex: 2;
+            }
+            .container {
+                padding: 24px 20px 120px;
+            }
+            .glass-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body class="theme-white">
+    <div class="bg-orb"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+    <div class="splash" id="splash">
+        <div class="splash-orbits" id="splashOrbits"></div>
+        <img src="https://img14.360buyimg.com/ddimg/jfs/t1/459148/34/18288/52044/6a41772aFad96e4ba/001540843877fc1c.jpg" class="splash-logo" alt="logo">
+        <div class="splash-ad">
+            522227加拿大不禁言交流群<br>
+            862862加拿大不禁言交流群<br>
+            千人老师学生同时上课 效率拉🈵<br>
+            欢迎来到东爷哥全新公益版本<br>
+            里面预测推荐使用百度打开方法<br>
+            打开没有数据的就打开vpn再关闭就可以<br>
+            ✅常年数据稳定 奔放双引擎模式<br>
+            📊3组稳定20-0 双组稳定20-4<br>
+            📊进去推荐使用三组模式种子<br>
+            🍂888888844制作人东爷联系方式
+        </div>
+        <div class="splash-tip">点击任意位置进入预测</div>
+    </div>
+    <div class="container" id="main" style="display:none;">
+        <div class="header">
+            <div class="logo">
+                <img src="https://img14.360buyimg.com/ddimg/jfs/t1/459148/34/18288/52044/6a41772aFad96e4ba/001540843877fc1c.jpg" class="logo-icon-img" alt="logo">
+                <div class="logo-text">
+                    <h1 id="algoNameDisplay">东爷·5方位</h1>
+                    <p id="algoSubDisplay">💰 算法可出售 · 2改独家</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="theme-switch-btn" id="themeSwitchBtn">🌓</button>
+                <div style="position:relative;">
+                    <button class="menu-btn" id="menuBtn">☰</button>
+                    <div class="menu-dropdown" id="menuDropdown">
+                        <div class="menu-item" id="menuRename">✏️ 修改算法名字</div>
+                        <div class="menu-item" id="menuToggleView">🔄 切换视图 (当前:<span id="viewLabel">三组</span>)</div>
+                        <div class="menu-item" id="menuClearCache">🗑️ 清除预测缓存</div>
+                        <div class="menu-item" id="menuReset">🗑️ 恢复默认设置</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="glass-card" style="background:linear-gradient(145deg, #f0e6ff, #e6d9ff); border:1px solid #8b5cf6;">
+            <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" id="announceHeader">
+                <span style="font-weight:600; font-size:13px;">📢 公告</span><span id="announceToggle" style="font-size:12px;">▼</span>
+            </div>
+            <div style="max-height:0; overflow:hidden; transition:0.4s;" id="announceContent">
+                <div style="font-size:11px; line-height:1.7; padding-top:10px; color:#1a1a1a;">
+                    ✅暂无【加拿大交流群】<br>✅xf_091016【微信联系方式】<br>🐼http://154.12.51.237/login.html加拿大平台新人充值多少送多少（200以内）<br>
+                    <hr style="border-color:rgba(0,0,0,0.1); margin:4px 0;">
+                    通过以上链接注册 带上截图 联系东爷哥上方<br>注册绑定信息领取双组📊 数据绝对稳定<br>
+                    <hr style="border-color:rgba(0,0,0,0.1); margin:4px 0;">
+                    加拿大新台充值多少送多少🈵4倍流水即可提现
+                </div>
+            </div>
+        </div>
+        <div class="glass-card seed-console" id="seedConsole">
+            <div class="card-title" id="seedConsoleTitle">
+                <div class="status-inline">
+                    <span>🧬 种子控制台</span>
+                    <span>当前种子: <strong id="currentSeedDisplay">--</strong></span>
+                    <span>命中率: <strong id="bestAcc">--</strong></span>
+                </div>
+                <span class="collapse-icon">▼</span>
+            </div>
+            <div class="seed-console-body">
+                <div class="tab-row">
+                    <button class="tab-btn active" data-tab="high">🔥 高命中率【三组】</button>
+                    <button class="tab-btn" data-tab="low">🤖 低命中率【三组】</button>
+                    <button class="tab-btn" data-tab="doubleHigh">🎯 双组高命中</button>
+                    <button class="tab-btn" data-tab="doubleDynamic">🌀 双组动态</button>
+                    <button class="tab-btn" data-tab="fixedTriple">📌 固定三组</button>
+                    <button class="tab-btn" data-tab="custom">✏️ 自定义算法</button>
+                    <button class="tab-btn" data-tab="period">🔢 期号种子</button>
+                </div>
+                <div id="seedGridContainer" class="seed-grid"></div>
+                <div id="customInputContainer" class="custom-input" style="display:none;">
+                    <input type="number" id="customSeedInput" placeholder="输入10000~20000种子">
+                    <button class="btn-apply" id="addCustomSeedBtn" style="width:auto; padding:10px 20px;">应用</button>
+                </div>
+                <div id="periodSearchContainer" class="period-search" style="display:none;">
+                    <input type="text" id="periodOpenInput" placeholder="开奖期号">
+                    <input type="text" id="periodPredInput" placeholder="预测期号">
+                    <button class="btn-apply" id="searchPeriodSeedBtn" style="width:auto; padding:10px 20px;">搜索种子</button>
+                </div>
+                <div id="seedDetailPanel" class="seed-detail"></div>
+                <div class="apply-hint">点击可查看当前回测</div>
+                <button class="btn-apply" id="applySeedBtn" style="display:none;">应用此种子</button>
+            </div>
+        </div>
+        <div class="glass-card">
+            <div class="card-title"><span>🎲 最新开奖</span><button class="badge" id="miPaiBtn" style="background:rgba(0,0,0,0.05); border:none; color:var(--text-secondary); cursor:pointer; font-size:11px;">👁️ 咪牌</button></div>
+            <div class="latest-balls">
+                <div class="ball"><span id="num1">--</span><div class="ball-overlay" id="overlay1"></div></div>
+                <div class="ball"><span id="num2">--</span><div class="ball-overlay" id="overlay2"></div></div>
+                <div class="ball"><span id="num3">--</span><div class="ball-overlay" id="overlay3"></div></div>
+            </div>
+            <div class="period" id="latestPeriod">----期</div>
+            <div class="sum-type" id="latestSumType" style="display:block;">和值: -- / --</div>
+            <div class="countdown" id="countdown">加载中...</div>
+        </div>
+        <div class="action-row">
+            <button class="btn-icon" id="refreshBtn">🔄</button>
+            <button class="btn-primary" id="predictBtn">🧠 生成预测</button>
+        </div>
+        <div class="glass-card" id="resultCard" style="display:none;">
+            <div class="card-title"><span>✅ 预测结果</span><span class="badge" id="killBadge"></span></div>
+            <div class="kill-result" id="killResult"></div>
+            <div class="recommend-grid" id="recommendGrid"></div>
+            <div class="special-code-wrap"><div class="special-title" style="font-size:12px;">🎯 推荐特码</div><div class="special-value" id="specialCodes">--</div></div>
+            <div style="margin-top:6px; font-size:10px; color:var(--text-tertiary); text-align:right;">基于种子 <span id="predictSeedLabel"></span></div>
+        </div>
+        <div class="glass-card" id="cacheCard">
+            <div class="card-title"><span>📋 预测缓存记录</span><button class="badge" id="clearCacheBtn" style="background:rgba(0,0,0,0.05); border:none; color:var(--text-secondary); cursor:pointer; font-size:10px;">清除</button></div>
+            <div id="cacheContainer" style="max-height:280px; overflow-y:auto;"><div style="text-align:center; color:var(--text-tertiary); font-size:11px;">暂无缓存记录</div></div>
+        </div>
+        <div class="marquee-bar"><span>📣 欢迎来到东爷哥免费算法 使用步骤推荐自己配合杀组 里面双组仅供参考 尽量不要跟特码♥️东爷目前没有任何联系方式 收你费都是骗钱的</span></div>
+        <div class="glass-card">
+            <div class="card-title">
+                <span>📜 当前回测</span>
+                <div class="view-toggle">
+                    <button class="view-btn active" id="viewCardBtn">三组</button>
+                    <button class="view-btn" id="viewDoubleBtn">双组</button>
+                    <button class="btn-icon" id="refreshBacktestBtn" style="width:30px; height:30px; font-size:13px;">🔄</button>
+                </div>
+            </div>
+            <div id="historyAccuracy" style="font-size:11px; margin-bottom:6px;">回测命中率：<span>--</span></div>
+            <div id="historyContainer" class="history-list"></div>
+        </div>
+        <div class="footer">东爷算法 · 旺旺374435314 | 融合增强版</div>
+    </div>
+    <div class="modal-overlay" id="renameModal">
+        <div class="modal-box">
+            <h3 style="margin-bottom:6px; font-size:16px;">修改算法名字</h3>
+            <input type="text" id="renameInput" placeholder="输入新名字">
+            <button id="renameConfirm">确认修改</button>
+        </div>
+    </div>
+    <script>
+        (function() {
+            const SEQUENCES = [
+                [0, 3, 9, 12, 15, 18, 21, 24, 27],
+                [1, 4, 7, 10, 13, 16, 19, 22, 25],
+                [2, 5, 8, 11, 14, 17, 20, 23, 26]
+            ];
+            const COMBINATION_RULES = {
+                sameSequence: { '小双': ['小双', '大双', '大单'], '小单': ['小单', '大单', '大双'], '大双': ['大双', '小双',
+                        '小单'
+                    ], '大单': ['大单', '小单', '小双'] },
+                diffSequence: { '小双': ['小双', '小单', '大单'], '小单': ['小单', '小双', '大双'], '大双': ['大双', '大单',
+                        '小单'
+                    ], '大单': ['大单', '大双', '小双'] }
+            };
+            const TYPE_NUMS = { '小单': [1, 3, 5, 7, 9, 11, 13], '小双': [0, 2, 4, 6, 8, 10, 12], '大单': [15, 17, 19, 21,
+                    23, 25, 27
+                ], '大双': [14, 16, 18, 20, 22, 24, 26] };
+
+            function getType(sum) { return (sum < 14 ? '小' : '大') + (sum % 2 === 0 ? '双' : '单'); }
+
+            function mulberry32(s) { let a = s; return () => { a = (a | 0) + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>>
+                    15, a | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) /
+                4294967296; }; }
+
+            function predictWithSeed(nums, expect, sum, type, histSlice, seed) {
+                const rng = mulberry32(seed + parseInt(expect));
+                const r = Number(rng().toFixed(8));
+                const prod = r * sum;
+                const rp = Number(prod.toFixed(3));
+                const fs = rp.toString().replace('.', '').split('').reduce((a, b) => a + parseInt(b), 0);
+                const ft = getType(fs);
+                const randStr = r.toFixed(8).split('.')[1],
+                    f3 = randStr.slice(0, 3);
+                const rs = f3.split('').reduce((a, b) => a + parseInt(b), 0);
+                const same = SEQUENCES.findIndex(s => s.includes(rs)) === SEQUENCES.findIndex(s => s.includes(
+                sum));
+                const candidates = same ? COMBINATION_RULES.sameSequence[ft] : COMBINATION_RULES.diffSequence[ft];
+                const recent = histSlice.slice(0, 12);
+                const freq = {};
+                candidates.forEach(t => freq[t] = 0);
+                recent.forEach(h => { if (h.type in freq) freq[h.type]++; });
+                let lastType = recent[0]?.type;
+                let streak = 0;
+                for (let h of recent) { if (h.type === lastType) streak++;
+                    else break; }
+                let kill = candidates[0];
+                if (streak >= 3 && candidates.includes(lastType)) kill = lastType;
+                else {
+                    let minFreq = Infinity;
+                    candidates.forEach(t => { if (freq[t] < minFreq) { minFreq = freq[t];
+                            kill = t; } });
+                }
+                const doubleTypes = candidates.filter(t => t !== kill);
+                const seedVal = rng();
+                const targetGroup = Math.floor(seedVal * 3) % 3;
+                const targetSeq = SEQUENCES[targetGroup];
+                const allNums = new Set();
+                doubleTypes.forEach(t => TYPE_NUMS[t].forEach(n => allNums.add(n)));
+                const filtered = [...allNums].filter(n => targetSeq.includes(n)).sort((a, b) => a - b);
+                const specialCodes = filtered.length >= 3 ? filtered.slice(0, 3).map(v => v.toString().padStart(2,
+                    '0')) : [...allNums].sort((a, b) => a - b).slice(0, 3).map(v => v.toString().padStart(2, '0'));
+                return { candidates, killType: kill, doubleTypes, specialCodes, seed };
+            }
+
+            function countTripleHits(seed, hist, cnt = 20) {
+                let hits = 0;
+                const max = Math.min(cnt, hist.length - 1);
+                for (let i = 0; i < max; i++) {
+                    const t = hist[i],
+                        p = hist[i + 1];
+                    const res = predictWithSeed(p.nums, p.expect, p.sum, p.type, hist.slice(i + 1), seed);
+                    if (t.sum === 13 || t.sum === 14 || res.candidates.includes(t.type)) hits++;
+                }
+                return hits;
+            }
+
+            function countDoubleHits(seed, hist, cnt = 20) {
+                let hits = 0;
+                const max = Math.min(cnt, hist.length - 1);
+                for (let i = 0; i < max; i++) {
+                    const t = hist[i],
+                        p = hist[i + 1];
+                    const res = predictWithSeed(p.nums, p.expect, p.sum, p.type, hist.slice(i + 1), seed);
+                    if (t.sum === 13 || t.sum === 14 || res.doubleTypes.includes(t.type)) hits++;
+                }
+                return hits;
+            }
+
+            function getAllSeedsStats(hist) {
+                const stats = [];
+                for (let seed = 10000; seed <= 20000; seed++) {
+                    stats.push({ seed, tripleHits: countTripleHits(seed, hist, 20), doubleHits: countDoubleHits(seed,
+                            hist, 20) });
+                }
+                return stats;
+            }
+
+            let currentSeed = 10000;
+            let history = [],
+                backtest = [],
+                isMiPai = false,
+                countdownTimer, viewMode = 'card';
+            const CACHE_KEY = 'panda_prediction_cache_v23';
+            let predictionCache = [];
+            const API = 'https://super.pc28998.com/history/JND28';
+            let allSeedsStats = [];
+            let currentTab = 'high';
+            let selectedSeed = null;
+
+            function loadCache() { try { predictionCache = JSON.parse(localStorage.getItem(CACHE_KEY)) || []; } catch {
+                    predictionCache = []; } renderCache(); }
+
+            function saveCache() { localStorage.setItem(CACHE_KEY, JSON.stringify(predictionCache));
+                renderCache(); }
+
+            function clearCache() { if (confirm('确定清除所有预测缓存吗？')) { predictionCache = [];
+                    saveCache(); } }
+
+            function addCacheRecord(period, candidates, killType, specialCodes, seed) {
+                const idx = predictionCache.findIndex(r => r.period === period);
+                if (idx !== -1) predictionCache.splice(idx, 1);
+                predictionCache.unshift({ period, candidates, killType, specialCodes, seed, time: new Date()
+                        .toLocaleTimeString(), status: 'pending', openNums: null, openType: null, openSum: null });
+                if (predictionCache.length > 30) predictionCache.pop();
+                saveCache();
+            }
+
+            function checkCacheAgainstHistory() {
+                if (!history.length) return;
+                let updated = false;
+                predictionCache.forEach(rec => {
+                    if (rec.status !== 'pending') return;
+                    const match = history.find(h => h.expect === rec.period);
+                    if (match) {
+                        const nums = match.opencode.split(',').map(Number);
+                        const sum = nums.reduce((a, b) => a + b, 0);
+                        const openType = getType(sum);
+                        rec.openNums = match.opencode;
+                        rec.openType = openType;
+                        rec.openSum = sum;
+                        rec.status = (sum === 13 || sum === 14 || rec.candidates.includes(openType)) ? 'hit' :
+                            'miss';
+                        updated = true;
+                    }
+                });
+                if (updated) saveCache();
+            }
+
+            function renderCache() {
+                const container = document.getElementById('cacheContainer');
+                if (!predictionCache.length) { container.innerHTML =
+                        '<div style="text-align:center; color:var(--text-tertiary); font-size:11px;">暂无缓存记录</div>'; return; }
+                container.innerHTML = predictionCache.map(rec => {
+                    const statusClass = rec.status === 'hit' ? 'hit' : (rec.status === 'miss' ? 'miss' : 'pending');
+                    const statusText = rec.status === 'hit' ? '✔ 中奖' : (rec.status === 'miss' ? '✘ 未中' : '⏳ 待开');
+                    return `<div class="cache-item"><div style="flex:1;"><div style="font-size:10px; color:var(--text-tertiary);">${rec.period}期 · 种子${rec.seed}</div><div class="prediction-tags" style="margin:3px 0;">${rec.candidates.map(t=>`<span class="pred-tag yellow">${t}</span>`).join('')}</div><div style="font-size:10px; color:var(--text-tertiary);">杀: ${rec.killType} | 特: ${rec.specialCodes.join(',')}</div>${rec.openNums ? `<div style="font-size:10px;">开: ${rec.openNums} ${rec.openType}(${rec.openSum})</div>` : ''}</div><div class="cache-status ${statusClass}">${statusText}</div></div>`;
+                }).join('');
+            }
+
+            function updateUI() {
+                if (!history.length) return;
+                const l = history[0];
+                document.getElementById('num1').textContent = l.nums[0];
+                document.getElementById('num2').textContent = l.nums[1];
+                document.getElementById('num3').textContent = l.nums[2];
+                document.getElementById('latestPeriod').textContent = l.expect + '期';
+                document.getElementById('latestSumType').textContent = `和值: ${l.sum} / ${l.type}`;
+            }
+
+            function generatePrediction() {
+                if (history.length < 2) return;
+                const l = history[0];
+                const nextPeriod = String(parseInt(l.expect) + 1).padStart(7, '0');
+                const res = predictWithSeed(l.nums, l.expect, l.sum, l.type, history, currentSeed);
+                document.getElementById('killResult').innerHTML =
+                    `🔪 杀组：<span style="font-size:24px; color:var(--accent-secondary);">${res.killType}</span>`;
+                document.getElementById('killBadge').textContent = `杀${res.killType}`;
+                document.getElementById('recommendGrid').innerHTML = res.doubleTypes.map(t =>
+                    `<div class="recommend-card">${t}</div>`).join('');
+                document.getElementById('specialCodes').textContent = res.specialCodes.join('、');
+                document.getElementById('predictSeedLabel').textContent = res.seed;
+                document.getElementById('resultCard').style.display = 'block';
+                addCacheRecord(nextPeriod, res.candidates, res.killType, res.specialCodes, res.seed);
+            }
+
+            function runBacktest() {
+                const max = Math.min(20, history.length - 1);
+                backtest = [];
+                for (let i = 0; i < max; i++) {
+                    const t = history[i],
+                        p = history[i + 1];
+                    const res = predictWithSeed(p.nums, p.expect, p.sum, p.type, history.slice(i + 1), currentSeed);
+                    const tripleHit = t.sum === 13 || t.sum === 14 || res.candidates.includes(t.type);
+                    const doubleHit = t.sum === 13 || t.sum === 14 || res.doubleTypes.includes(t.type);
+                    backtest.push({ period: t.expect, killType: res.killType, doubleTypes: res.doubleTypes,
+                        candidates: res.candidates, actual: t, tripleHit, doubleHit, seed: currentSeed });
+                }
+                renderBacktest();
+            }
+
+            function renderBacktest() {
+                const corr = backtest.filter(r => r.tripleHit).length;
+                const acc = backtest.length ? ((corr / backtest.length) * 100).toFixed(2) : 0;
+                document.getElementById('historyAccuracy').innerHTML =
+                    `回测命中率：<span style="color:#2ed573;">${acc}%</span> (${corr}/${backtest.length})`;
+                const container = document.getElementById('historyContainer');
+                if (viewMode === 'double') {
+                    container.innerHTML = backtest.map((r, i) => `
+                <div class="history-item">
+                  <span class="hi-seq">第${i+1}把</span>
+                  <span class="hi-period">${r.period}期</span>
+                  <div class="hi-tags">
+                    <span class="pred-tag blue">杀${r.killType}</span>
+                    ${r.doubleTypes.map(t=>`<span class="pred-tag yellow">${t}</span>`).join('')}
+                  </div>
+                  <span class="hi-actual">实际:${r.actual.nums.join('+')}=${r.actual.sum} ${r.actual.type}</span>
+                  <span class="hi-status ${r.doubleHit?'hit':'miss'}" style="color:${r.doubleHit?'#2ed573':'#ff5555'}">${r.doubleHit?'🀄️🈵':'✘'}</span>
+                </div>
+              `).join('');
+                } else {
+                    container.innerHTML = backtest.map((r, i) => `
+                <div class="history-item">
+                  <span class="hi-seq">第${i+1}把</span>
+                  <span class="hi-period">${r.period}期</span>
+                  <div class="hi-tags">
+                    ${r.candidates.map(t=>`<span class="pred-tag yellow">${t}</span>`).join('')}
+                  </div>
+                  <span class="hi-actual">实际:${r.actual.nums.join('+')}=${r.actual.sum} ${r.actual.type}</span>
+                  <span class="hi-status ${r.tripleHit?'hit':'miss'}" style="color:${r.tripleHit?'#2ed573':'#ff5555'}">${r.tripleHit?'🀄️':'✘'}</span>
+                </div>
+              `).join('');
+                }
+                document.getElementById('bestAcc').textContent = acc + '%';
+            }
+
+            function renderSeedGrid() {
+                const container = document.getElementById('seedGridContainer');
+                if (!allSeedsStats.length && currentTab !== 'fixedTriple') return;
+                let filtered = [];
+                if (currentTab === 'high') {
+                    filtered = allSeedsStats.filter(s => s.tripleHits === 20);
+                    if (filtered.length === 0) filtered = allSeedsStats.slice(0, 20);
+                    else filtered = filtered.slice(0, 20);
+                } else if (currentTab === 'low') {
+                    filtered = allSeedsStats.slice(-20).reverse();
+                } else if (currentTab === 'doubleHigh') {
+                    filtered = [...allSeedsStats].sort((a, b) => b.doubleHits - a.doubleHits).slice(0, 20);
+                } else if (currentTab === 'doubleDynamic') {
+                    const idx = allSeedsStats.findIndex(s => s.seed === currentSeed);
+                    if (idx >= 0) filtered = allSeedsStats.slice(Math.max(0, idx - 2), idx + 3);
+                    else filtered = allSeedsStats.slice(0, 5);
+                } else if (currentTab === 'fixedTriple') {
+                    // 固定三组：根据最新开奖号码生成种子
+                    if (history.length > 0) {
+                        const latestNums = history[0].nums;
+                        const suffix = parseInt(latestNums.join('')); // 例如 [8,7,2] -> 872
+                        const fixedSeed = 10000 + suffix;
+                        filtered = [{ seed: fixedSeed, tripleHits: countTripleHits(fixedSeed, history, 20), doubleHits: countDoubleHits(fixedSeed, history, 20) }];
+                    } else {
+                        container.innerHTML = '<div style="text-align:center; color:var(--text-tertiary); font-size:11px;">暂无开奖数据</div>';
+                        return;
+                    }
+                } else { container.innerHTML = ''; return; }
+                container.innerHTML = filtered.map(s => {
+                    const hits = currentTab.includes('double') ? s.doubleHits : s.tripleHits;
+                    const isSelected = s.seed === currentSeed;
+                    return `<div class="seed-card ${isSelected ? 'selected' : ''}" data-seed="${s.seed}">
+                <div class="check-icon">✅</div>
+                <div class="seed-name">种子 ${s.seed}</div>
+                <div class="seed-acc">${hits}/20</div>
+              </div>`;
+                }).join('');
+                document.querySelectorAll('.seed-card').forEach(card => {
+                    card.addEventListener('click', function() {
+                        const seed = parseInt(this.dataset.seed);
+                        document.querySelectorAll('.seed-card').forEach(c => c.classList.remove(
+                            'selected'));
+                        this.classList.add('selected');
+                        showSeedDetail(seed);
+                    });
+                });
+            }
+
+            function showSeedDetail(seed) {
+                if (!history.length) return;
+                const l = history[0];
+                const res = predictWithSeed(l.nums, l.expect, l.sum, l.type, history, seed);
+                document.getElementById('seedDetailPanel').innerHTML = `
+              <div><strong>种子 ${seed}</strong> 预测详情</div>
+              <div>📌 三组: ${res.candidates.join(' · ')}</div>
+              <div>🔪 杀组: ${res.killType}</div>
+              <div>✅ 双组: ${res.doubleTypes.join(' · ')}</div>
+              <div>🎯 特码: ${res.specialCodes.join('、')}</div>
+            `;
+                document.getElementById('seedDetailPanel').classList.add('show');
+                selectedSeed = seed;
+                document.getElementById('applySeedBtn').style.display = 'block';
+            }
+
+            function applySeed() {
+                if (selectedSeed) {
+                    currentSeed = selectedSeed;
+                    localStorage.setItem('bestSeed', currentSeed);
+                    document.getElementById('currentSeedDisplay').textContent = currentSeed;
+                    generatePrediction();
+                    runBacktest();
+                }
+            }
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentTab = this.dataset.tab;
+                    document.getElementById('customInputContainer').style.display = currentTab ===
+                        'custom' ? 'flex' : 'none';
+                    document.getElementById('periodSearchContainer').style.display = currentTab ===
+                        'period' ? 'flex' : 'none';
+                    renderSeedGrid();
+                });
+            });
+            document.getElementById('searchPeriodSeedBtn').addEventListener('click', () => {
+                const openPeriod = document.getElementById('periodOpenInput').value.trim();
+                const predPeriod = document.getElementById('periodPredInput').value.trim();
+                if (!openPeriod || !predPeriod) return;
+                const openData = history.find(h => h.expect === openPeriod);
+                if (!openData) { alert('开奖期号不存在于历史数据中'); return; }
+                const sum = openData.sum;
+                let bestSeed = 10000;
+                let found = false;
+                for (let seed = 10000; seed <= 20000; seed++) {
+                    const res = predictWithSeed(openData.nums, openPeriod, sum, openData.type, history, seed);
+                    if (res.candidates.includes(openData.type)) { bestSeed = seed;
+                        found = true; break; }
+                }
+                if (found) { showSeedDetail(bestSeed);
+                    applySeed(); } else { alert('未找到能命中该期的种子'); }
+            });
+            document.getElementById('addCustomSeedBtn').addEventListener('click', () => {
+                const val = parseInt(document.getElementById('customSeedInput').value);
+                if (val >= 10000 && val <= 20000) { showSeedDetail(val);
+                    applySeed(); }
+            });
+            document.getElementById('applySeedBtn').addEventListener('click', applySeed);
+            document.getElementById('seedConsoleTitle').addEventListener('click', function() {
+                document.getElementById('seedConsole').classList.toggle('collapsed');
+            });
+
+            // 咪牌逻辑：完全遮挡，刮开后才露出数字
+            let scratchedBalls = 0;
+
+            function checkAllScratched() {
+                if (scratchedBalls >= 3) {
+                    document.getElementById('latestSumType').style.display = 'block';
+                }
+            }
+            document.getElementById('miPaiBtn').addEventListener('click', () => {
+                isMiPai = !isMiPai;
+                document.getElementById('miPaiBtn').innerHTML = isMiPai ? '🙈 关闭' : '👁️ 咪牌';
+                if (isMiPai) {
+                    scratchedBalls = 0;
+                    document.getElementById('latestSumType').style.display = 'none';
+                    document.querySelectorAll('.ball-overlay').forEach(o => {
+                        o.style.display = 'flex';
+                        o.style.opacity = '1';
+                        o.style.background = '#1e202a';
+                    });
+                } else {
+                    document.getElementById('latestSumType').style.display = 'block';
+                    document.querySelectorAll('.ball-overlay').forEach(o => o.style.display = 'none');
+                }
+            });
+            document.querySelectorAll('.ball-overlay').forEach(o => {
+                let prog = 0,
+                    moving = false;
+                o.addEventListener('mousedown', () => { if (!isMiPai) return;
+                    moving = true; });
+                o.addEventListener('mousemove', () => { if (!moving || !isMiPai) return;
+                    prog += 5; if (prog >= 80) { o.style.display = 'none';
+                        scratchedBalls++;
+                        checkAllScratched(); } });
+                o.addEventListener('mouseup', () => { moving = false; });
+                o.addEventListener('touchstart', e => { if (!isMiPai) return;
+                    moving = true;
+                    e.preventDefault(); });
+                o.addEventListener('touchmove', e => { if (!moving || !isMiPai) return;
+                    prog += 6; if (prog >= 70) { o.style.display = 'none';
+                        scratchedBalls++;
+                        checkAllScratched(); }
+                    e.preventDefault(); });
+                o.addEventListener('touchend', () => { moving = false; });
+            });
+
+            const themes = ['theme-blue', 'theme-pink', 'theme-red', 'theme-green', 'theme-yellow', 'theme-white',
+                'theme-half', 'theme-blackyellow'
+            ];
+            let themeIdx = 5;
+
+            function cycleTheme() { themeIdx = (themeIdx + 1) % themes.length;
+                document.body.className = themes[themeIdx];
+                localStorage.setItem('themeIdx', themeIdx); }
+
+            function loadTheme() { const i = parseInt(localStorage.getItem('themeIdx') || '5');
+                themeIdx = i % themes.length;
+                document.body.className = themes[themeIdx] || 'theme-white'; }
+
+            function loadName() { document.getElementById('algoNameDisplay').textContent = localStorage.getItem(
+                    'algoName') || '东爷·5方位'; }
+
+            function rename(newName) { if (newName && newName.trim()) { localStorage.setItem('algoName', newName.trim());
+                    document.getElementById('algoNameDisplay').textContent = newName.trim(); } }
+
+            function loadView() { viewMode = localStorage.getItem('viewMode') || 'card';
+                updateViewButtons(); }
+
+            function updateViewButtons() {
+                document.getElementById('viewCardBtn').classList.toggle('active', viewMode === 'card');
+                document.getElementById('viewDoubleBtn').classList.toggle('active', viewMode === 'double');
+                document.getElementById('viewLabel').textContent = viewMode === 'card' ? '三组' : '双组';
+            }
+
+            function setViewMode(mode) { viewMode = mode;
+                localStorage.setItem('viewMode', mode);
+                updateViewButtons();
+                renderBacktest(); }
+
+            const orbitsContainer = document.getElementById('splashOrbits');
+            for (let i = 0; i < 12; i++) {
+                const mini = document.createElement('div');
+                mini.className = 'orbit-mini';
+                const angle = (i / 12) * Math.PI * 2;
+                const radius = 100 + Math.random() * 50;
+                mini.style.setProperty('--tx', Math.cos(angle) * radius + 'px');
+                mini.style.setProperty('--ty', Math.sin(angle) * radius + 'px');
+                mini.style.animationDelay = Math.random() * 2 + 's';
+                orbitsContainer.appendChild(mini);
+            }
+            document.getElementById('splash').addEventListener('click', function() {
+                this.classList.add('hide');
+                document.getElementById('main').style.display = 'block';
+            });
+
+            document.getElementById('themeSwitchBtn').addEventListener('click', cycleTheme);
+            document.getElementById('menuBtn').addEventListener('click', (e) => { e.stopPropagation();
+                document.getElementById('menuDropdown').classList.toggle('show'); });
+            document.addEventListener('click', () => document.getElementById('menuDropdown').classList.remove('show'));
+            document.getElementById('menuRename').addEventListener('click', () => {
+                document.getElementById('menuDropdown').classList.remove('show');
+                document.getElementById('renameModal').classList.add('show');
+                document.getElementById('renameInput').value = localStorage.getItem('algoName') || '东爷·5方位';
+            });
+            document.getElementById('renameConfirm').addEventListener('click', () => { const val = document.getElementById(
+                    'renameInput').value.trim(); if (val) { rename(val);
+                    document.getElementById('renameModal').classList.remove('show'); } });
+            document.getElementById('renameModal').addEventListener('click', function(e) { if (e.target === this) this
+                    .classList.remove('show'); });
+            document.getElementById('menuToggleView').addEventListener('click', () => {
+                const modes = ['card', 'double'];
+                let idx = modes.indexOf(viewMode);
+                idx = (idx + 1) % modes.length;
+                setViewMode(modes[idx]);
+                document.getElementById('menuDropdown').classList.remove('show');
+            });
+            document.getElementById('menuClearCache').addEventListener('click', () => { clearCache();
+                document.getElementById('menuDropdown').classList.remove('show'); });
+            document.getElementById('clearCacheBtn').addEventListener('click', clearCache);
+            document.getElementById('menuReset').addEventListener('click', () => { if (confirm('恢复默认设置？')) { localStorage
+                        .clear();
+                    location.reload(); } document.getElementById('menuDropdown').classList.remove('show'); });
+            document.getElementById('announceHeader').addEventListener('click', () => {
+                const c = document.getElementById('announceContent'),
+                    t = document.getElementById('announceToggle');
+                if (c.style.maxHeight === '0px' || !c.style.maxHeight) { c.style.maxHeight = '400px';
+                    t.textContent = '▲'; } else { c.style.maxHeight = '0px';
+                    t.textContent = '▼'; }
+            });
+            document.getElementById('refreshBtn').addEventListener('click', fetchData);
+            document.getElementById('predictBtn').addEventListener('click', generatePrediction);
+            document.getElementById('refreshBacktestBtn').addEventListener('click', () => { if (history.length)
+                runBacktest(); });
+            document.getElementById('viewCardBtn').addEventListener('click', () => setViewMode('card'));
+            document.getElementById('viewDoubleBtn').addEventListener('click', () => setViewMode('double'));
+
+            async function fetchData() {
+                try {
+                    const res = await fetch(API, { signal: AbortSignal.timeout(10000) });
+                    const json = await res.json();
+                    if (json.code === 1 && Array.isArray(json.data) && json.data.length) {
+                        history = json.data.slice(0, 60).map(item => {
+                            const nums = item.opencode.split(',').map(Number);
+                            const sum = nums.reduce((a, b) => a + b, 0);
+                            return { ...item, nums, sum, type: getType(sum) };
+                        });
+                        updateUI();
+                        const savedSeed = localStorage.getItem('bestSeed');
+                        if (savedSeed && !isNaN(parseInt(savedSeed))) currentSeed = parseInt(savedSeed);
+                        document.getElementById('currentSeedDisplay').textContent = currentSeed;
+                        allSeedsStats = getAllSeedsStats(history);
+                        renderSeedGrid();
+                        if (history.length >= 2) generatePrediction();
+                        checkCacheAgainstHistory();
+                        runBacktest();
+                        startCountdown();
+                    }
+                } catch (e) { console.error(e); }
+            }
+
+            function startCountdown() {
+                clearInterval(countdownTimer);
+                if (!history.length) return;
+                const l = history[0];
+                const next = (l.opentime + 210) * 1000;
+                countdownTimer = setInterval(() => {
+                    const d = next - Date.now();
+                    if (d <= 0) { document.getElementById('countdown').textContent = '已开奖';
+                        fetchData(); } else { const m = Math.floor(d / 60000);
+                        const s = Math.floor((d % 60000) / 1000);
+                        document.getElementById('countdown').textContent =
+                            `⏳ ${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`; }
+                }, 1000);
+            }
+
+            loadTheme();
+            loadName();
+            loadView();
+            loadCache();
+            fetchData();
+            setInterval(fetchData, 10000);
+        })();
+    </script>
+</body>
+</html>
